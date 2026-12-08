@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Historical learning project.** This repository preserves work from an earlier software development study period. It is not presented as an active training or production project.
+
 # Resilience
 
 > Projet final de formation — plateforme full-stack de résilience climatique, conçue comme un cran au-dessus de Cellar et TechnoCovoit.
