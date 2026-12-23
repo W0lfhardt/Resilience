@@ -4,15 +4,23 @@
 
 A runnable, deterministic climate-data explorer. Import CSV observations, compare locations, and see temperature and precipitation indicators with the stated source and observation period.
 
-## Run locally
+## Try the interactive demo
 
-Requires a **Java 21 JDK** (no Maven or third-party dependencies). On Linux/macOS, or Windows using Git Bash:
+**[Open Resilience](https://w0lfhardt.github.io/Resilience/)** — the Angular dashboard operates entirely in the browser in public demo mode. Import observations, compare locations and export a summary. The example is synthetic; it is not measured weather or a forecast. CSV data stays on the device in the public demo.
+
+## Run locally (Angular + Spring Boot)
+
+With Docker and Compose:
 
 ```bash
-bash run.sh
+docker compose up -d --build
 ```
 
-Open http://localhost:8080. The sample dataset is entirely **synthetic**; replace it with a CSV file containing your own observations. The server binds to loopback only.
+Open http://localhost:8080. The Angular app calls the Spring Boot API on the same origin. It uses the original Java 21 climate calculation domain; the API limits submissions to 1 MB / 10,000 observations. The port is bound to loopback.
+
+For frontend development: `cd frontend && npm ci && npm start`. Run the Java API on port 8080 (Java 21 + `bash mvnw spring-boot:run` in the repository root). Browser-only mode is available at `?demo=1`.
+
+The original dependency-free Java server and UI are preserved for learning: `bash run.sh` (Java 21 JDK), `bash test.sh` for its domain and HTTP checks.
 
 ## CSV format
 
@@ -28,9 +36,9 @@ Use one observation per location/date, ISO dates, decimal point, degrees Celsius
 
 - Validated CSV input, including duplicate detection and numeric range checks.
 - Comparison cards with mean daily high, days ≥ 30 °C, sum of precipitation, days with < 1 mm rain, counts, periods and source labels.
-- Java 21 domain logic independent of HTTP; JDK HTTP server; browser-based HTML/CSS/JavaScript UI.
+- Java 21 domain logic independent of HTTP; Spring Boot API and Angular frontend, with the original JDK-only implementation preserved.
 - Local HTTP API: POST /api/compare with the CSV text body, returns JSON or a validation error.
-- Unit and HTTP integration checks in GitHub Actions.
+- Domain, browser, Spring API and container smoke tests in GitHub Actions.
 
 ```bash
 bash test.sh
@@ -40,7 +48,7 @@ bash test.sh
 
 This MVP summarizes only the observations supplied by the user. Source labels are not independently validated. Missing dates and different time windows can make comparisons misleading. It does not provide weather predictions, climate projections, hazard ratings or property safety advice. It is not a public production service.
 
-The original broader [architecture and roadmap](docs/ROADMAP.md) remains preserved, including Spring Boot, Angular, PostGIS and AI integrations. Those are **not implemented** in this version. The dependency-free Java MVP is deliberately narrower to make the core logic reproducible and immediately runnable.
+The original broader [architecture and roadmap](docs/ROADMAP.md) remains preserved. Spring Boot and Angular are now implemented for the comparison workflow; PostGIS, external climate datasets, persistence and AI integrations are future extensions, not implemented in this version.
 
 ## Authorship
 
