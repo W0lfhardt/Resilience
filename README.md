@@ -53,3 +53,7 @@ The original broader [architecture and roadmap](docs/ROADMAP.md) remains preserv
 ## Authorship
 
 Original concept and scope: Anthony Mets (W0lfhardt). The executable MVP, automated checks and new documentation were developed with AI assistance (Leona / ChatGPT) in December 2026.
+
+## Engineering checks
+
+See [engineering and verification](docs/ENGINEERING.md) for architecture, quality commands, coverage and scope.

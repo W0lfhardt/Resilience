@@ -4,6 +4,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
+/**
+ * Deterministic aggregation of daily observations. No forecasts, persistence or network access.
+ * All thresholds are descriptive indicators of the supplied dataset.
+ */
 public final class Climate {
     public static final String HEADER = "location,date,tmax_c,precipitation_mm,source";
     public record Observation(String location, LocalDate date, double high, double rainfall, String source) {}
@@ -13,6 +17,14 @@ public final class Climate {
 
     private Climate() {}
 
+    /**
+     * Validates the restricted five-column CSV and groups observations by location.
+     * Duplicate dates within a location are rejected to prevent biased counts and totals.
+     *
+     * @param csv observation data with the required header
+     * @return summaries sorted by location, with explicit dates and source labels
+     * @throws IllegalArgumentException when the dataset violates the input contract
+     */
     public static List<Summary> summarize(String csv) {
         if (csv == null || csv.isBlank()) throw new IllegalArgumentException("CSV data is required.");
         String[] lines = csv.replace("\r\n", "\n").split("\n");
