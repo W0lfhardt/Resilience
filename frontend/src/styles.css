@@ -249,9 +249,9 @@ textarea {
 dl {
   margin: 0;
 }
-dl div:not(.track) {
-  display: flex;
-  justify-content: space-between;
+dl .metric {
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 8px;
   align-items: center;
   font-size: 13px;
@@ -269,7 +269,8 @@ dd {
   border-radius: 6px;
   background: #293f43;
   overflow: hidden;
-  margin: 8px 0 16px;
+  grid-column: 1 / -1;
+  margin: 0 0 16px;
 }
 .track span {
   display: block;

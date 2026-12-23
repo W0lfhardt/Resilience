@@ -32,35 +32,35 @@
           ><strong>{{ r.meanHigh | number: "1.1-1" }}°<small>C</small></strong>
         </div>
         <dl>
-          <div>
+          <div class="metric">
             <dt>Days ≥ 30°C</dt>
             <dd>{{ r.hotDays }} / {{ r.observations }}</dd>
+            <dd class="track" aria-hidden="true">
+              <span
+                class="heat"
+                [style.width.%]="(r.hotDays / r.observations) * 100"
+              ></span>
+            </dd>
           </div>
-          <div class="track">
-            <span
-              class="heat"
-              [style.width.%]="(r.hotDays / r.observations) * 100"
-            ></span>
-          </div>
-          <div>
+          <div class="metric">
             <dt>Total precipitation</dt>
             <dd>{{ r.rainfall | number: "1.1-1" }} mm</dd>
+            <dd class="track" aria-hidden="true">
+              <span
+                class="rain"
+                [style.width.%]="(r.rainfall / maxRain) * 100"
+              ></span>
+            </dd>
           </div>
-          <div class="track">
-            <span
-              class="rain"
-              [style.width.%]="(r.rainfall / maxRain) * 100"
-            ></span>
-          </div>
-          <div>
+          <div class="metric">
             <dt>Days below 1 mm</dt>
             <dd>{{ r.dryDays }} / {{ r.observations }}</dd>
-          </div>
-          <div class="track">
-            <span
-              class="dry"
-              [style.width.%]="(r.dryDays / r.observations) * 100"
-            ></span>
+            <dd class="track" aria-hidden="true">
+              <span
+                class="dry"
+                [style.width.%]="(r.dryDays / r.observations) * 100"
+              ></span>
+            </dd>
           </div>
         </dl>
         <p class="hint">Sources: {{ r.sources.join("; ") }}</p>
