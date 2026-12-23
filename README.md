@@ -1,5 +1,7 @@
 # Resilience — Climate observation comparison
 
+<img src="https://raw.githubusercontent.com/W0lfhardt/w0lfhardt/main/assets/portfolio-resilience.jpg" width="600" alt="Landscape and climate observations" />
+
 A runnable, deterministic climate-data explorer. Import CSV observations, compare locations, and see temperature and precipitation indicators with the stated source and observation period.
 
 ## Run locally
