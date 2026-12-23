@@ -1,0 +1,146 @@
+<header>
+  <div class="brand">
+    <span class="mark">R</span>
+    <div>Resilience<small>CLIMATE OBSERVATORY</small></div>
+  </div>
+  <div class="header-right">
+    <span class="pill">{{ demo ? "Browser demo" : "Java API connected" }}</span
+    ><a href="https://github.com/W0lfhardt/Resilience">Source ↗</a>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">CLIMATE DATA EXPLORER</p>
+    <h1>Understand your climate.</h1>
+    <p>
+      Compare daily temperature and precipitation observations across locations.
+    </p>
+  </section>
+  <div class="workspace">
+    <aside class="panel input-panel">
+      <h2>Data source</h2>
+      <p class="source" [class.synthetic]="sampleData">{{ filename }}</p>
+      <div class="actions">
+        <label class="upload"
+          >Import CSV<input
+            type="file"
+            accept=".csv,text/csv"
+            (change)="load($event)"
+            [disabled]="busy" /></label
+        ><button class="secondary" (click)="reset()" [disabled]="busy">
+          Load sample
+        </button>
+      </div>
+      <label for="csv">Observation CSV</label
+      ><textarea
+        id="csv"
+        [(ngModel)]="csv"
+        (ngModelChange)="changed()"
+        [disabled]="busy"
+        spellcheck="false"
+        rows="12"
+      ></textarea>
+      <p class="hint">
+        One row per location and date. Units: °C and mm. Up to 10,000 rows / 1
+        MB. No quoted commas.
+      </p>
+      <button class="primary" (click)="analyze()" [disabled]="busy">
+        {{ busy ? "Analyzing…" : "Analyze observations" }}
+      </button>
+      @if (demo) {
+        <p class="hint">
+          Analysis runs entirely in your browser. No data is uploaded.
+        </p>
+      }
+    </aside>
+    <section class="results" aria-label="Comparison results">
+      @if (error) {
+        <p role="alert" class="error">{{ error }}</p>
+      }
+      @if (results.length) {
+        <div class="result-head">
+          <div>
+            <h2>Observation summary</h2>
+            <p>
+              {{ results.length }} locations · {{ observations }} observations
+            </p>
+          </div>
+          <button class="secondary" (click)="download()">Export CSV</button>
+        </div>
+        @if (sampleData) {
+          <p class="info">
+            Synthetic example — not observed weather or projected climate.
+          </p>
+        }
+        @if (periodsDiffer) {
+          <p class="info">
+            Coverage differs. Do not compare totals without considering dates
+            and observation counts.
+          </p>
+        }
+        <div class="cards">
+          @for (r of results; track r.location) {
+            <article class="result-card panel">
+              <h3>{{ r.location }}</h3>
+              <p class="hint">
+                {{ r.start }} — {{ r.end }} · {{ r.observations }} days
+              </p>
+              <div class="highlight">
+                <span>Mean daily high</span
+                ><strong
+                  >{{ r.meanHigh | number: "1.1-1" }}°<small>C</small></strong
+                >
+              </div>
+              <dl>
+                <div>
+                  <dt>Days ≥ 30°C</dt>
+                  <dd>{{ r.hotDays }} / {{ r.observations }}</dd>
+                </div>
+                <div class="track">
+                  <span
+                    class="heat"
+                    [style.width.%]="(r.hotDays / r.observations) * 100"
+                  ></span>
+                </div>
+                <div>
+                  <dt>Total precipitation</dt>
+                  <dd>{{ r.rainfall | number: "1.1-1" }} mm</dd>
+                </div>
+                <div class="track">
+                  <span
+                    class="rain"
+                    [style.width.%]="(r.rainfall / maxRain) * 100"
+                  ></span>
+                </div>
+                <div>
+                  <dt>Days below 1 mm</dt>
+                  <dd>{{ r.dryDays }} / {{ r.observations }}</dd>
+                </div>
+                <div class="track">
+                  <span
+                    class="dry"
+                    [style.width.%]="(r.dryDays / r.observations) * 100"
+                  ></span>
+                </div>
+              </dl>
+              <p class="hint">Sources: {{ r.sources.join("; ") }}</p>
+            </article>
+          }
+        </div>
+        <p class="hint">
+          Indicators describe the supplied observations only. Missing dates and
+          unequal periods can distort comparisons; these are not forecasts,
+          climate-risk scores or relocation recommendations.
+        </p>
+      } @else if (!error) {
+        <div class="panel empty">
+          <h2>Ready to compare</h2>
+          <p>Import or edit observations, then select Analyze observations.</p>
+        </div>
+      }
+    </section>
+  </div>
+</main>
+<footer>
+  Resilience · Angular / Java · Transparent observation-based indicators
+</footer>
