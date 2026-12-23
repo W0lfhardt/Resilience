@@ -18,13 +18,11 @@ test("sample comparisons, validation, CSV import and export", async ({
   await expect(page.getByRole("alert")).toContainText("Expected header");
   const csv =
     "location,date,tmax_c,precipitation_mm,source\nTest location,2026-07-01,31,2,Test input\nTest location,2026-07-02,29,0,Test input";
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "test.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from(csv),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "test.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv),
+  });
   await expect(
     page.getByRole("heading", { name: "Test location" }),
   ).toBeVisible();

@@ -1,15 +1,19 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
-import { summarize, sample, type Summary } from "./climate";
+import { sample, type Summary } from "./climate";
+import { ClimateApi } from "./climate-api";
+import { summaryCsv } from "./csv-export";
+import { ResultsComponent } from "./results.component";
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ResultsComponent],
   templateUrl: "./app.html",
 })
 export class App implements OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly api = inject(ClimateApi);
   demo =
     location.hostname.endsWith(".github.io") ||
     new URLSearchParams(location.search).get("demo") === "1";
@@ -22,23 +26,7 @@ export class App implements OnInit {
   ngOnInit() {
     void this.analyze();
   }
-  get observations() {
-    return this.results.reduce((n, r) => n + r.observations, 0);
-  }
-  get maxRain() {
-    return Math.max(1, ...this.results.map((r) => r.rainfall));
-  }
-  get periodsDiffer() {
-    return (
-      this.results.length > 1 &&
-      this.results.some(
-        (r) =>
-          r.start !== this.results[0].start ||
-          r.end !== this.results[0].end ||
-          r.observations !== this.results[0].observations,
-      )
-    );
-  }
+  /** Validate limits before transferring data; the API independently enforces the same limit. */
   async analyze() {
     if (this.busy) return;
     this.busy = true;
@@ -47,20 +35,7 @@ export class App implements OnInit {
     try {
       if (new TextEncoder().encode(this.csv).length > 1_000_000)
         throw Error("CSV exceeds 1 MB.");
-      if (this.demo) this.results = summarize(this.csv);
-      else {
-        const response = await fetch("/api/compare", {
-          method: "POST",
-          headers: { "Content-Type": "text/csv" },
-          body: this.csv,
-        });
-        const data = await response.json();
-        if (!response.ok)
-          throw Error(
-            data.error || "Analysis failed (" + response.status + ").",
-          );
-        this.results = data;
-      }
+      this.results = await this.api.compare(this.csv, this.demo);
     } catch (e) {
       this.error = e instanceof Error ? e.message : "Unable to analyze CSV.";
     } finally {
@@ -106,29 +81,7 @@ export class App implements OnInit {
     }
   }
   download() {
-    const safe = (v: string | number) => {
-      let s = String(v);
-      if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
-      return '"' + s.replace(/"/g, '""') + '"';
-    };
-    const content = [
-      "location,observations,start,end,mean_high_c,hot_days,total_rain_mm,dry_days,sources",
-      ...this.results.map((r) =>
-        [
-          r.location,
-          r.observations,
-          r.start,
-          r.end,
-          r.meanHigh.toFixed(2),
-          r.hotDays,
-          r.rainfall.toFixed(2),
-          r.dryDays,
-          r.sources.join("; "),
-        ]
-          .map(safe)
-          .join(","),
-      ),
-    ].join("\n");
+    const content = summaryCsv(this.results);
     const url = URL.createObjectURL(
       new Blob([content], { type: "text/csv;charset=utf-8" }),
     );

@@ -321,3 +321,9 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+/* The extracted result component participates in the existing responsive grid. */
+resilience-results {
+  display: block;
+  min-width: 0;
+}
