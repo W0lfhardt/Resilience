@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { summarize, sample, type Summary } from "./climate";
@@ -9,6 +9,7 @@ import { summarize, sample, type Summary } from "./climate";
   templateUrl: "./app.html",
 })
 export class App implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   demo =
     location.hostname.endsWith(".github.io") ||
     new URLSearchParams(location.search).get("demo") === "1";
@@ -64,6 +65,7 @@ export class App implements OnInit {
       this.error = e instanceof Error ? e.message : "Unable to analyze CSV.";
     } finally {
       this.busy = false;
+      this.changeDetector.markForCheck();
     }
   }
   reset() {
@@ -82,20 +84,25 @@ export class App implements OnInit {
     const target = e.target as HTMLInputElement;
     const file = target.files?.[0];
     target.value = "";
-    if (!file) return;
+    if (!file || this.busy) return;
     this.results = [];
     this.error = "";
     if (file.size > 1_000_000) {
       this.error = "CSV exceeds 1 MB.";
       return;
     }
+    this.busy = true;
     try {
       this.csv = await file.text();
       this.sampleData = this.csv === sample;
       this.filename = file.name;
+      this.busy = false;
       await this.analyze();
     } catch {
       this.error = "Unable to read CSV.";
+    } finally {
+      this.busy = false;
+      this.changeDetector.markForCheck();
     }
   }
   download() {
